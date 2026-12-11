@@ -1,0 +1,73 @@
+/* ===== Snake Lite — responsive qoidalar ===== */
+
+/* Telefon, planshet va sensorli qurilmalarda yo'nalish tugmalari */
+@media (hover:none), (pointer:coarse), (max-width:820px){
+  .dpad{display:grid;width:min(250px,62vw);flex:none;margin-top:4px}
+  .dp{min-height:62px}
+}
+
+/* Kichik telefonlar */
+@media (max-width:380px){
+  .btn{padding:12px 14px;font-size:.92rem}
+  .btn.big{padding:15px 16px}
+  .stat b{font-size:1.05rem}
+  .stat small{font-size:.55rem}
+  .swatches{grid-template-columns:repeat(2,1fr)}
+  .card{padding:16px}
+  .big-stat b{font-size:3.2rem}
+}
+
+/* Planshet va kattaroq ekranlar */
+@media (min-width:600px){
+  .card{padding:28px}
+  .stat b{font-size:1.5rem}
+  .stat small{font-size:.7rem}
+}
+@media (min-width:821px) and (hover:hover) and (pointer:fine){
+  .hud{width:min(640px,100%)}
+  .board-area{margin:12px 0}
+}
+@media (min-width:1200px){
+  .menu-inner{width:460px}
+}
+
+/* Planshet portret, sensorli — kattaroq tugmalar */
+@media (min-width:700px) and (pointer:coarse){
+  .dpad{width:min(320px,45vw)}
+  .dp{min-height:84px}
+}
+
+/* Telefon gorizontal (landscape): HUD chapda, maydon o'rtada, tugmalar o'ngda */
+@media (orientation:landscape) and (max-height:520px){
+  #game.active{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) auto;
+    grid-template-rows:minmax(0,1fr);grid-template-areas:"hud board dpad";gap:12px;align-items:center}
+  #game .hud{grid-area:hud;width:100%;margin:0;align-self:stretch;justify-content:center}
+  #game .board-area{grid-area:board;height:100%;margin:0}
+  #game .dpad{grid-area:dpad;width:min(190px,28vw);margin:0}
+  #game .stats{grid-template-columns:repeat(2,1fr)}
+  .dp{min-height:0}
+  #menu .menu-inner{flex-direction:row;flex-wrap:wrap;width:min(760px,100%);justify-content:center}
+  #menuSnake{display:none}
+  .logo{width:100%;text-align:center}
+  .menu-best{width:100%;text-align:center}
+  .menu-list{display:grid;grid-template-columns:repeat(2,1fr)}
+  .btn.big{padding:12px 16px;grid-column:1/-1}
+  .btn{padding:10px 14px}
+  .card{max-height:96vh;max-height:96dvh;padding:16px}
+  .big-stat b{font-size:2.6rem}
+  .title{font-size:1.3rem}
+}
+
+/* Juda past ekranlar (balandlik) */
+@media (max-height:640px) and (orientation:portrait){
+  #menuSnake{display:none}
+  .menu-inner{gap:10px}
+  .btn.big{padding:14px 18px}
+  .dp{min-height:52px}
+  .dpad{width:min(210px,55vw)}
+}
+
+/* Katta monitorlarda maydon markazda */
+@media (min-width:1600px){
+  html{font-size:18px}
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020" id="metaTheme">
+<title>Snake Lite</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+<!-- SVG ikonlar -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 9h-5v7H9v-7H4z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a4 4 0 0 0 4-4c0-5-4.5-10-9-10z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="11" r="1"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+</svg>
+
+<div id="app">
+
+  <!-- ===== BOSH MENYU ===== -->
+  <section id="menu" class="screen active">
+    <div class="menu-inner">
+      <canvas id="menuSnake" width="560" height="120"></canvas>
+      <h1 class="logo">SNAKE <span>LITE</span></h1>
+      <div class="menu-best"><span data-i18n="best">BEST</span> <b id="menuBest">0</b></div>
+      <nav class="menu-list">
+        <button class="btn primary big" data-act="play"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="play">PLAY</span></button>
+        <button class="btn" data-act="settings"><svg class="ic"><use href="#i-sliders"/></svg><span data-i18n="settings">SETTINGS</span></button>
+        <button class="btn" data-act="scores"><svg class="ic"><use href="#i-trophy"/></svg><span data-i18n="highScore">HIGH SCORE</span></button>
+        <button class="btn" data-act="how"><svg class="ic"><use href="#i-help"/></svg><span data-i18n="howToPlay">HOW TO PLAY</span></button>
+        <button class="btn" data-act="themes"><svg class="ic"><use href="#i-palette"/></svg><span data-i18n="themes">THEMES</span></button>
+        <button class="btn" data-act="sound"><svg class="ic"><use href="#i-sound"/></svg><span data-i18n="sound">SOUND</span><b class="pill" id="soundState">ON</b></button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ===== O'YIN EKRANI ===== -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <div class="topbar">
+        <div class="hbtns">
+          <button class="icon-btn" data-act="home" aria-label="Home"><svg class="ic"><use href="#i-home"/></svg></button>
+          <button class="icon-btn" data-act="pause" aria-label="Pause"><svg class="ic"><use href="#i-pause"/></svg></button>
+          <button class="icon-btn" data-act="restart" aria-label="Restart"><svg class="ic"><use href="#i-restart"/></svg></button>
+        </div>
+        <div class="chips">
+          <span class="chip" id="comboChip" hidden></span>
+          <span class="chip boost" id="boostChip" hidden></span>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><small data-i18n="score">SCORE</small><b id="hudScore">0</b></div>
+        <div class="stat"><small data-i18n="best">BEST</small><b id="hudBest">0</b></div>
+        <div class="stat"><small data-i18n="level">LEVEL</small><b id="hudLevel">1</b></div>
+        <div class="stat"><small data-i18n="speed">SPEED</small><b id="hudSpeed">0</b></div>
+      </div>
+    </div>
+
+    <div class="board-area" id="boardArea">
+      <div class="board-wrap" id="boardWrap">
+        <canvas id="board"></canvas>
+        <div id="countdown" hidden></div>
+        <div id="toast"></div>
+      </div>
+    </div>
+
+    <div class="dpad" id="dpad">
+      <button class="dp dp-up" data-dir="up" aria-label="Up"><svg class="ic"><use href="#i-arrow"/></svg></button>
+      <button class="dp dp-left" data-dir="left" aria-label="Left"><svg class="ic"><use href="#i-arrow"/></svg></button>
+      <button class="dp dp-right" data-dir="right" aria-label="Right"><svg class="ic"><use href="#i-arrow"/></svg></button>
+      <button class="dp dp-down" data-dir="down" aria-label="Down"><svg class="ic"><use href="#i-arrow"/></svg></button>
+    </div>
+  </section>
+</div>
+
+<!-- ===== PAUZA ===== -->
+<div class="modal" id="pauseModal">
+  <div class="card center">
+    <h2 class="title" data-i18n="paused">PAUSED</h2>
+    <div class="stack">
+      <button class="btn primary" data-act="resume"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="resume">RESUME</span></button>
+      <button class="btn" data-act="restart"><svg class="ic"><use href="#i-restart"/></svg><span data-i18n="restart">RESTART</span></button>
+      <button class="btn" data-act="home"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="home">HOME</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME OVER ===== -->
+<div class="modal" id="overModal">
+  <div class="card center over">
+    <div class="confetti" id="confetti"></div>
+    <h2 class="title bad" data-i18n="gameOver">GAME OVER</h2>
+    <div class="record" id="recordBadge" hidden data-i18n="newRecord">NEW RECORD!</div>
+    <div class="big-stat"><small data-i18n="finalScore">Final score</small><b id="goScore">0</b></div>
+    <div class="row-stat"><span data-i18n="bestScore">Best score</span><b id="goBest">0</b></div>
+    <div class="stack">
+      <button class="btn primary" data-act="restart"><svg class="ic"><use href="#i-restart"/></svg><span data-i18n="playAgain">PLAY AGAIN</span></button>
+      <button class="btn" data-act="home"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="mainMenu">MAIN MENU</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SOZLAMALAR ===== -->
+<div class="modal closable" id="settingsModal">
+  <div class="card">
+    <h2 class="title" data-i18n="settings">SETTINGS</h2>
+    <div id="settingsList" class="rows"></div>
+    <button class="btn danger small" data-act="reset"><span data-i18n="reset">Reset data</span></button>
+    <button class="btn primary" data-act="close"><span data-i18n="close">CLOSE</span></button>
+  </div>
+</div>
+
+<!-- ===== REKORDLAR ===== -->
+<div class="modal closable" id="scoresModal">
+  <div class="card">
+    <h2 class="title" data-i18n="highScore">HIGH SCORE</h2>
+    <div class="best-banner"><small data-i18n="bestScore">Best score</small><b id="scBest">0</b></div>
+    <h3 class="sub" data-i18n="top">Top results</h3>
+    <ol id="scoreList" class="score-list"></ol>
+    <h3 class="sub" data-i18n="stats">Statistics</h3>
+    <div id="statGrid" class="stat-grid"></div>
+    <button class="btn primary" data-act="close"><span data-i18n="close">CLOSE</span></button>
+  </div>
+</div>
+
+<!-- ===== QANDAY O'YNALADI ===== -->
+<div class="modal closable" id="howModal">
+  <div class="card">
+    <h2 class="title" data-i18n="howToPlay">HOW TO PLAY</h2>
+    <ul class="how">
+      <li data-i18n="h1"></li><li data-i18n="h2"></li><li data-i18n="h3"></li><li data-i18n="h4"></li>
+      <li data-i18n="h5"></li><li data-i18n="h6"></li><li data-i18n="h7"></li>
+    </ul>
+    <button class="btn primary" data-act="close"><span data-i18n="close">CLOSE</span></button>
+  </div>
+</div>
+
+<!-- ===== THEMES ===== -->
+<div class="modal closable" id="themesModal">
+  <div class="card">
+    <h2 class="title" data-i18n="themes">THEMES</h2>
+    <h3 class="sub" data-i18n="skins">Snake skin</h3>
+    <div id="skinGrid" class="swatches"></div>
+    <h3 class="sub" data-i18n="boards">Board</h3>
+    <div id="boardGrid" class="swatches"></div>
+    <button class="btn primary" data-act="close"><span data-i18n="close">CLOSE</span></button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
